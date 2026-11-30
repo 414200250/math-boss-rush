@@ -1,200 +1,193 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#252b3a">
-  <title>早八大逃脫｜宿舍門鎖危機</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101426">
+    <title>算力急殺 Boss Rush</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="game-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">⏰</span>
-        <div>
-          <p class="eyebrow">THE 8 AM ESCAPE</p>
-          <h1>早八大逃脫</h1>
+
+    <main class="game-container">
+
+        <header class="game-header">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <div>
+                    <h1>Math Boss Rush</h1>
+                    <p>算力急殺 BOSS</p>
+                </div>
+            </div>
+
+            <div class="level-tag">BOSS STAGE 01</div>
+        </header>
+
+        <!-- 遊戲資訊 -->
+        <section class="status-panel">
+            <div class="status-box">
+                <span>⏱ 剩餘時間</span>
+                <strong id="timer">45</strong>
+                <small>SECONDS</small>
+            </div>
+
+            <div class="status-box">
+                <span>🔥 COMBO</span>
+                <strong id="combo">0</strong>
+                <small>連續答對</small>
+            </div>
+
+            <div class="status-box">
+                <span>⚔️ 總傷害</span>
+                <strong id="totalDamage">0</strong>
+                <small>DAMAGE</small>
+            </div>
+        </section>
+
+        <!-- Boss 戰鬥區 -->
+        <section class="boss-section">
+
+            <div class="boss-info">
+                <div>
+                    <span class="boss-label">FINAL BOSS</span>
+                    <h2>數學魔王</h2>
+                </div>
+                <span class="boss-level">LV. 99</span>
+            </div>
+
+            <div class="boss-stage" id="bossStage">
+
+                <div class="boss-aura"></div>
+
+                <div class="boss-character" id="bossCharacter">
+                    <div class="boss-eyes">
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="boss-mouth"></div>
+                    <div class="boss-horns">
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="boss-core">✦</div>
+                </div>
+
+                <div id="damageNumber" class="damage-number"></div>
+
+                <div id="bossSpeech" class="boss-speech">
+                    哼！你能算出我的題目嗎？
+                </div>
+            </div>
+
+            <div class="hp-container">
+                <div class="hp-heading">
+                    <span>❤️ BOSS HP</span>
+                    <strong id="hpText">150 / 150</strong>
+                </div>
+
+                <div class="hp-track">
+                    <div class="hp-fill" id="hpFill"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 算數戰鬥區 -->
+        <section class="battle-panel">
+
+            <div class="question-header">
+                <span>🧠 MATH CHALLENGE</span>
+                <span id="questionNumber">QUESTION 01</span>
+            </div>
+
+            <div class="question-area">
+                <div id="question" class="question">
+                    12 + 8 × 3
+                </div>
+                <p id="feedback" class="feedback">
+                    算出正確答案，攻擊魔王！
+                </p>
+            </div>
+
+            <form id="answerForm" autocomplete="off">
+                <input
+                    type="number"
+                    id="answerInput"
+                    placeholder="輸入你的答案..."
+                    inputmode="numeric"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="submitBtn">
+                    ⚔️ 攻擊！
+                </button>
+            </form>
+
+            <!-- 畫面數字鍵盤 -->
+            <div class="keypad" id="keypad">
+                <button type="button" data-key="7">7</button>
+                <button type="button" data-key="8">8</button>
+                <button type="button" data-key="9">9</button>
+
+                <button type="button" data-key="4">4</button>
+                <button type="button" data-key="5">5</button>
+                <button type="button" data-key="6">6</button>
+
+                <button type="button" data-key="1">1</button>
+                <button type="button" data-key="2">2</button>
+                <button type="button" data-key="3">3</button>
+
+                <button type="button" data-key="clear" class="key-special">
+                    C
+                </button>
+                <button type="button" data-key="0">0</button>
+                <button type="button" data-key="back" class="key-special">
+                    ⌫
+                </button>
+            </div>
+
+            <div class="combo-message" id="comboMessage">
+                準備開始戰鬥！
+            </div>
+
+        </section>
+
+        <footer>
+            MATH BOSS RUSH · TRAIN YOUR BRAIN ⚡
+        </footer>
+
+    </main>
+
+    <!-- 遊戲結束畫面 -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-card">
+            <div class="result-icon" id="resultIcon">🏆</div>
+            <h2 id="resultTitle">急殺成功！</h2>
+            <p id="resultDescription">你成功擊敗了數學魔王！</p>
+
+            <div class="result-stats">
+                <div>
+                    <span>總傷害</span>
+                    <strong id="finalDamage">0</strong>
+                </div>
+                <div>
+                    <span>最高連擊</span>
+                    <strong id="finalCombo">0</strong>
+                </div>
+                <div>
+                    <span>答對題數</span>
+                    <strong id="finalCorrect">0</strong>
+                </div>
+            </div>
+
+            <button id="restartBtn" class="restart-btn">
+                🔄 再戰一次
+            </button>
         </div>
-      </div>
-      <div class="stage-info">
-        <span id="stage-count">STAGE 1 / 4</span>
-        <strong id="stage-title">宿舍門鎖危機</strong>
-      </div>
-      <nav class="top-actions" aria-label="遊戲操作">
-        <button id="hint-btn" class="utility-btn" type="button">💡 提示</button>
-        <button id="restart-btn" class="utility-btn" type="button">↻ 重新開始本關</button>
-      </nav>
-    </header>
-
-    <section class="game-content" aria-label="遊戲場景">
-      <div class="scene-frame">
-        <div class="scene-heading">
-          <span>宿舍・早上 07:42</span>
-          <span class="scene-live"><i></i> 點擊場景尋找線索</span>
-        </div>
-        <div id="scene" class="scene">
-          <!-- 場景以 SVG 自繪，互動區由 game.js 綁定事件 -->
-          <svg viewBox="0 0 900 540" role="img" aria-labelledby="scene-title scene-desc">
-            <title id="scene-title">早晨的宿舍房間</title>
-            <desc id="scene-desc">房間裡有書桌抽屜、床上的室友，以及掛著耳機線的房門。</desc>
-            <defs>
-              <linearGradient id="wall" x2="0" y2="1">
-                <stop offset="0" stop-color="#f8e8c9"/>
-                <stop offset="1" stop-color="#e9d2ac"/>
-              </linearGradient>
-              <linearGradient id="floor" x2="0" y2="1">
-                <stop offset="0" stop-color="#c99768"/>
-                <stop offset="1" stop-color="#a96f4f"/>
-              </linearGradient>
-              <linearGradient id="door" x2="1" y2="0">
-                <stop offset="0" stop-color="#986347"/>
-                <stop offset="1" stop-color="#70452f"/>
-              </linearGradient>
-              <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="5"/>
-              </filter>
-            </defs>
-
-            <!-- 房間背景與地板 -->
-            <rect width="900" height="540" fill="url(#wall)"/>
-            <path d="M0 390 H900 V540 H0Z" fill="url(#floor)"/>
-            <path d="M0 390 H900" stroke="#9d7655" stroke-width="8"/>
-            <path d="M0 420 H900 M0 485 H900" stroke="#875b43" stroke-width="2" opacity=".25"/>
-            <rect x="30" y="28" width="840" height="340" rx="12" fill="none" stroke="#fff8e9" stroke-width="5" opacity=".55"/>
-
-            <!-- 窗戶 -->
-            <g>
-              <rect x="72" y="62" width="190" height="155" rx="7" fill="#fff7e8" stroke="#8b6a4f" stroke-width="9"/>
-              <rect x="84" y="74" width="166" height="131" fill="#a9d7e5"/>
-              <path d="M167 74 V205 M84 140 H250" stroke="#fff4db" stroke-width="8"/>
-              <circle cx="215" cy="100" r="20" fill="#ffe49a"/>
-              <path d="M85 187 Q130 158 169 183 T250 180 V205 H85Z" fill="#8fbd91"/>
-              <path d="M66 61 Q160 20 270 62" fill="none" stroke="#b76c59" stroke-width="15" stroke-linecap="round"/>
-            </g>
-
-            <!-- 書桌 -->
-            <g>
-              <ellipse cx="270" cy="390" rx="150" ry="17" fill="#593e30" opacity=".18" filter="url(#soft-shadow)"/>
-              <path d="M145 248 H400 L384 274 H160Z" fill="#9a6543"/>
-              <rect x="155" y="268" width="235" height="110" rx="5" fill="#b77d50"/>
-              <path d="M170 378 V445 M375 378 V445" stroke="#704a35" stroke-width="15"/>
-              <rect x="214" y="286" width="124" height="55" rx="5" fill="#80543b" stroke="#70452f" stroke-width="4"/>
-              <rect x="225" y="295" width="102" height="37" rx="3" fill="#d6a16d"/>
-              <circle cx="276" cy="314" r="5" fill="#70452f"/>
-              <rect x="178" y="228" width="82" height="17" rx="4" fill="#e8e1d2"/>
-              <path d="M190 228 V211 H248 V228" stroke="#8e8c87" stroke-width="3" fill="none"/>
-              <rect x="290" y="217" width="54" height="29" rx="3" fill="#526b79"/>
-              <path d="M296 222 H338" stroke="#a9d7e5" stroke-width="3"/>
-              <g transform="translate(350 210)">
-                <path d="M0 28 Q15 -2 30 28" fill="none" stroke="#4b7658" stroke-width="5"/>
-                <path d="M14 28 V0" stroke="#4b7658" stroke-width="4"/>
-                <ellipse cx="8" cy="8" rx="9" ry="5" fill="#7da77a" transform="rotate(25 8 8)"/>
-                <ellipse cx="23" cy="14" rx="9" ry="5" fill="#7da77a" transform="rotate(-25 23 14)"/>
-              </g>
-            </g>
-
-            <!-- 床與室友 -->
-            <g>
-              <ellipse cx="625" cy="395" rx="190" ry="18" fill="#593e30" opacity=".18" filter="url(#soft-shadow)"/>
-              <path d="M455 310 Q455 285 480 285 H800 Q830 285 830 315 V395 H455Z" fill="#6f8e9e"/>
-              <rect x="460" y="345" width="365" height="60" rx="8" fill="#e7e1d3"/>
-              <rect x="478" y="294" width="115" height="67" rx="15" fill="#f5eee1"/>
-              <path d="M485 350 Q560 325 625 354 T810 347 V395 H460 V360Z" fill="#8da9b2"/>
-              <!-- 室友頭部 -->
-              <ellipse cx="625" cy="312" rx="43" ry="36" fill="#f0c29a"/>
-              <path d="M583 305 Q580 268 622 270 Q668 271 668 309 Q648 291 628 295 Q603 300 583 305Z" fill="#463a37"/>
-              <path d="M606 316 Q614 321 620 316 M637 316 Q644 321 650 316" stroke="#59453d" stroke-width="3" fill="none" stroke-linecap="round"/>
-              <path d="M620 334 Q632 339 642 332" stroke="#bd786a" stroke-width="2" fill="none"/>
-              <path d="M670 305 Q688 287 701 300 Q714 314 696 327" fill="#f0c29a"/>
-              <text x="712" y="267" font-size="25" fill="#6c5962">Z</text>
-              <text x="738" y="246" font-size="18" fill="#6c5962">z</text>
-              <text x="756" y="229" font-size="13" fill="#6c5962">z</text>
-              <rect x="470" y="398" width="350" height="15" rx="5" fill="#76523e"/>
-              <path d="M485 413 V450 M805 413 V450" stroke="#76523e" stroke-width="13"/>
-            </g>
-
-            <!-- 房門與門把 -->
-            <g>
-              <ellipse cx="830" cy="400" rx="80" ry="14" fill="#593e30" opacity=".18" filter="url(#soft-shadow)"/>
-              <rect x="735" y="58" width="135" height="332" rx="5" fill="url(#door)" stroke="#583a2b" stroke-width="8"/>
-              <rect x="752" y="77" width="101" height="125" rx="3" fill="none" stroke="#c28d62" stroke-width="5"/>
-              <rect x="752" y="220" width="101" height="145" rx="3" fill="none" stroke="#c28d62" stroke-width="5"/>
-              <circle cx="840" cy="242" r="8" fill="#f2cb71" stroke="#5a3b2b" stroke-width="3"/>
-              <path d="M840 242 C818 240 815 265 827 275 C839 285 817 294 810 282" fill="none" stroke="#303c4b" stroke-width="7" stroke-linecap="round"/>
-              <path d="M810 282 Q800 298 815 307" fill="none" stroke="#303c4b" stroke-width="7" stroke-linecap="round"/>
-              <path d="M804 307 Q793 320 806 328" fill="none" stroke="#303c4b" stroke-width="7" stroke-linecap="round"/>
-              <rect x="765" y="350" width="65" height="23" rx="4" fill="#5b3929" opacity=".4"/>
-            </g>
-
-            <!-- 地上的拖鞋與鬧鐘 -->
-            <g>
-              <path d="M390 470 Q420 446 450 468 Q454 494 420 498 Q391 496 390 470Z" fill="#e5c16f"/>
-              <path d="M397 475 Q420 463 443 477" fill="none" stroke="#a67d43" stroke-width="5"/>
-              <rect x="62" y="305" width="63" height="53" rx="10" fill="#e58c69"/>
-              <circle cx="93" cy="331" r="18" fill="#fff1d9"/>
-              <path d="M93 331 L93 318 M93 331 L104 336" stroke="#5c5661" stroke-width="3" stroke-linecap="round"/>
-              <path d="M72 303 L65 292 M115 303 L122 292" stroke="#e58c69" stroke-width="6" stroke-linecap="round"/>
-            </g>
-
-            <!-- 互動區透明覆蓋 -->
-            <g class="hotspot" data-target="drawer" role="button" tabindex="0" aria-label="書桌抽屜">
-              <rect x="207" y="279" width="139" height="72" rx="8" fill="transparent"/>
-            </g>
-            <g class="hotspot" data-target="roommate" role="button" tabindex="0" aria-label="床上的室友">
-              <ellipse cx="635" cy="315" rx="65" ry="62" fill="transparent"/>
-            </g>
-            <g class="hotspot" data-target="door" role="button" tabindex="0" aria-label="房門">
-              <rect x="738" y="60" width="128" height="325" rx="5" fill="transparent"/>
-            </g>
-            <g class="hotspot" data-target="cable" role="button" tabindex="0" aria-label="房門上的耳機線">
-              <rect x="790" y="232" width="64" height="106" rx="18" fill="transparent"/>
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      <section class="dialogue" aria-live="polite">
-        <div class="dialogue-avatar" aria-hidden="true">🧑‍🎓</div>
-        <div class="dialogue-copy">
-          <span class="dialogue-label">你的內心 OS</span>
-          <p id="message">07:42……距離早八只剩一點點時間。拜託今天不要出事。</p>
-        </div>
-      </section>
-
-      <section class="inventory-panel" aria-label="道具欄">
-        <div class="inventory-heading">
-          <div>
-            <span class="eyebrow">YOUR POCKET</span>
-            <h2>道具欄</h2>
-          </div>
-          <span id="inventory-help">點擊道具即可選取</span>
-        </div>
-        <div id="inventory" class="inventory">
-          <button class="item-slot empty" type="button" disabled aria-label="空道具格"><span>＋</span></button>
-          <button class="item-slot empty" type="button" disabled aria-label="空道具格"><span>＋</span></button>
-          <button class="item-slot empty" type="button" disabled aria-label="空道具格"><span>＋</span></button>
-          <button class="item-slot empty" type="button" disabled aria-label="空道具格"><span>＋</span></button>
-        </div>
-      </section>
-    </section>
-
-    <footer class="footer-note">小聲一點！室友的起床氣可是傳說級的。</footer>
-  </main>
-
-  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div id="modal-icon" class="modal-icon">💥</div>
-      <p id="modal-kicker" class="eyebrow">BAD END 1</p>
-      <h2 id="modal-title">糟糕！</h2>
-      <p id="modal-text"></p>
-      <div class="modal-actions">
-        <button id="modal-primary" class="primary-btn" type="button">重新挑戰本關</button>
-        <button id="modal-secondary" class="secondary-btn" type="button" hidden>稍後再說</button>
-      </div>
     </div>
-  </div>
 
-  <script src="game.js"></script>
+    <script src="game.js"></script>
 </body>
 </html>

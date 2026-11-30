@@ -1,0 +1,686 @@
+
+/* ==============================
+   全域設定
+============================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top, #252d51 0%, transparent 55%),
+        #101426;
+    color: #ffffff;
+    font-family: "Arial", "Microsoft JhengHei", sans-serif;
+    padding: 20px;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+}
+
+/* ==============================
+   頂部標題
+============================== */
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 10px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 38px;
+}
+
+.logo h1 {
+    font-size: 21px;
+    letter-spacing: 1px;
+}
+
+.logo p {
+    color: #9ba8d2;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.level-tag {
+    padding: 9px 13px;
+    background: #282f50;
+    border: 1px solid #505b8a;
+    border-radius: 8px;
+    color: #b8c5ff;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* ==============================
+   狀態資訊
+============================== */
+
+.status-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.status-box {
+    background: #1b223d;
+    border: 1px solid #343e63;
+    border-radius: 12px;
+    padding: 13px 5px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.status-box span {
+    font-size: 12px;
+    color: #aeb9de;
+}
+
+.status-box strong {
+    font-size: 28px;
+    color: #ffffff;
+}
+
+.status-box small {
+    color: #7481ad;
+    font-size: 10px;
+}
+
+#timer {
+    color: #ffd166;
+}
+
+#combo {
+    color: #ff9f43;
+}
+
+/* ==============================
+   Boss 區域
+============================== */
+
+.boss-section {
+    background: #1b223d;
+    border: 1px solid #343e63;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.boss-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.boss-label {
+    font-size: 10px;
+    color: #ff7777;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.boss-info h2 {
+    margin-top: 5px;
+    font-size: 21px;
+}
+
+.boss-level {
+    color: #ff7777;
+    font-size: 12px;
+    border: 1px solid #b84d64;
+    padding: 7px 10px;
+    border-radius: 7px;
+}
+
+/* Boss 戰鬥舞台 */
+
+.boss-stage {
+    height: 205px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse, #39305f 0%, #202744 48%, #1b223d 75%);
+    border-radius: 12px;
+    margin: 16px 0;
+}
+
+.boss-aura {
+    position: absolute;
+    width: 145px;
+    height: 145px;
+    border-radius: 50%;
+    background: #a73cff;
+    filter: blur(45px);
+    opacity: .35;
+    animation: auraPulse 2s infinite alternate;
+}
+
+@keyframes auraPulse {
+    from {
+        transform: scale(.85);
+        opacity: .2;
+    }
+    to {
+        transform: scale(1.2);
+        opacity: .45;
+    }
+}
+
+/* CSS Boss 角色 */
+
+.boss-character {
+    position: relative;
+    width: 115px;
+    height: 115px;
+    border-radius: 42% 42% 45% 45%;
+    background: linear-gradient(145deg, #ad56ff, #5422a4);
+    border: 4px solid #d39cff;
+    box-shadow:
+        0 0 20px #a44bff,
+        inset 0 -12px 20px #3a167d;
+    z-index: 2;
+    animation: bossFloat 2s ease-in-out infinite;
+}
+
+@keyframes bossFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+.boss-horns {
+    position: absolute;
+    top: -17px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+}
+
+.boss-horns span {
+    width: 24px;
+    height: 33px;
+    background: #f3c1ff;
+    clip-path: polygon(50% 0, 100% 100%, 0 75%);
+}
+
+.boss-eyes {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 35px;
+}
+
+.boss-eyes span {
+    width: 12px;
+    height: 15px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #ff5555;
+}
+
+.boss-mouth {
+    width: 25px;
+    height: 7px;
+    background: #37104f;
+    border-radius: 0 0 10px 10px;
+    margin: 10px auto;
+}
+
+.boss-core {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffe58a;
+    font-size: 27px;
+    text-shadow: 0 0 12px #ffd166;
+}
+
+.boss-speech {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 11px;
+    color: #c7c9f4;
+    background: #292d51;
+    padding: 8px 10px;
+    border-radius: 8px;
+    max-width: 65%;
+    z-index: 4;
+}
+
+.damage-number {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffdf64;
+    font-size: 30px;
+    font-weight: 900;
+    text-shadow: 0 2px 8px #ff4500;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.damage-number.show {
+    animation: damageFloat .8s ease-out;
+}
+
+@keyframes damageFloat {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 20px) scale(.6);
+    }
+    25% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.3);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -45px) scale(1);
+    }
+}
+
+/* Boss 受擊 */
+
+.boss-character.hit {
+    animation: bossHit .35s;
+}
+
+@keyframes bossHit {
+    0%, 100% {
+        filter: brightness(1);
+        transform: translateX(0);
+    }
+    25% {
+        filter: brightness(2);
+        transform: translateX(-12px);
+    }
+    50% {
+        filter: brightness(1.5);
+        transform: translateX(12px);
+    }
+    75% {
+        transform: translateX(-6px);
+    }
+}
+
+/* 血條 */
+
+.hp-container {
+    margin-top: 8px;
+}
+
+.hp-heading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.hp-heading span {
+    color: #ff8888;
+}
+
+.hp-heading strong {
+    color: #ffffff;
+}
+
+.hp-track {
+    width: 100%;
+    height: 15px;
+    background: #101426;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.hp-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff3d63, #ff845a);
+    border-radius: 20px;
+    transition: width .35s ease;
+}
+
+/* ==============================
+   算數面板
+============================== */
+
+.battle-panel {
+    background: #1b223d;
+    border: 1px solid #343e63;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #aeb9de;
+    letter-spacing: 1px;
+}
+
+.question-header span:last-child {
+    color: #7989bb;
+}
+
+.question-area {
+    text-align: center;
+    padding: 24px 0 18px;
+}
+
+.question {
+    font-size: clamp(30px, 8vw, 43px);
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+}
+
+.feedback {
+    color: #9eadd5;
+    font-size: 12px;
+    margin-top: 12px;
+    min-height: 18px;
+}
+
+.feedback.correct {
+    color: #65e6a1;
+}
+
+.feedback.wrong {
+    color: #ff8585;
+}
+
+/* 輸入框 */
+
+#answerForm {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+#answerInput {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 9px;
+    border: 2px solid #414e7a;
+    background: #11172c;
+    color: white;
+    font-size: 20px;
+    text-align: center;
+    outline: none;
+}
+
+#answerInput:focus {
+    border-color: #8e77ff;
+}
+
+#submitBtn {
+    flex-shrink: 0;
+    padding: 0 19px;
+    background: linear-gradient(135deg, #8e63ff, #5a49e8);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+#submitBtn:hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* 數字鍵盤 */
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.keypad button {
+    height: 49px;
+    background: #293251;
+    color: white;
+    border: 1px solid #424e76;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: bold;
+    transition: .15s;
+}
+
+.keypad button:hover:not(:disabled) {
+    background: #465581;
+}
+
+.keypad button:active:not(:disabled) {
+    transform: scale(.95);
+}
+
+.keypad .key-special {
+    color: #ffb7a3;
+    background: #47304b;
+}
+
+.combo-message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 13px;
+    color: #ffd166;
+    min-height: 18px;
+}
+
+/* 頁尾 */
+
+footer {
+    text-align: center;
+    font-size: 10px;
+    color: #606c91;
+    margin-top: 20px;
+    letter-spacing: 2px;
+}
+
+/* ==============================
+   結算畫面
+============================== */
+
+.result-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 20, .85);
+    backdrop-filter: blur(7px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+}
+
+.result-overlay.show {
+    display: flex;
+}
+
+.result-card {
+    background: #202946;
+    border: 1px solid #5c6590;
+    border-radius: 20px;
+    padding: 30px 22px;
+    width: 100%;
+    max-width: 390px;
+    text-align: center;
+    animation: resultIn .4s ease;
+}
+
+@keyframes resultIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.result-icon {
+    font-size: 65px;
+    margin-bottom: 12px;
+}
+
+.result-card h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.result-card p {
+    color: #aeb9de;
+    font-size: 13px;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 24px 0;
+}
+
+.result-stats div {
+    padding: 12px 4px;
+    background: #141c33;
+    border-radius: 10px;
+}
+
+.result-stats span {
+    display: block;
+    font-size: 10px;
+    color: #9ba8d2;
+}
+
+.result-stats strong {
+    display: block;
+    font-size: 22px;
+    color: #ffd166;
+    margin-top: 6px;
+}
+
+.restart-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #8e63ff, #5a49e8);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.restart-btn:hover {
+    filter: brightness(1.2);
+}
+
+/* ==============================
+   手機版 RWD
+============================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .game-header {
+        margin-bottom: 15px;
+    }
+
+    .logo h1 {
+        font-size: 17px;
+    }
+
+    .logo-icon {
+        font-size: 30px;
+    }
+
+    .level-tag {
+        font-size: 9px;
+        padding: 7px;
+    }
+
+    .status-box {
+        padding: 11px 3px;
+    }
+
+    .status-box strong {
+        font-size: 23px;
+    }
+
+    .boss-section,
+    .battle-panel {
+        padding: 13px;
+    }
+
+    .boss-stage {
+        height: 185px;
+    }
+
+    #answerForm {
+        flex-direction: column;
+    }
+
+    #answerInput {
+        height: 52px;
+    }
+
+    #submitBtn {
+        height: 48px;
+    }
+
+    .keypad button {
+        height: 46px;
+    }
+}
