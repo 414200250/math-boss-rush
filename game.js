@@ -1,19 +1,61 @@
-
 /* ==================================
    Math Boss Rush
-   核心遊戲引擎
+   核心遊戲引擎（含關卡選單）
 ================================== */
 
-// ---------- 遊戲基本設定 ----------
+// ---------- 關卡資料設定 ----------
 
-const MAX_HP = 150;
-const GAME_TIME = 45;
-const WRONG_TIME_PENALTY = 2;
+const STAGES = [
+    {
+        id: 1,
+        code: "STAGE 01",
+        stars: "★☆☆",
+        tierClass: "tier-1",
+        bossName: "見習史萊姆王",
+        bossLevel: "LV. 15",
+        description: "基礎加減與九九乘法暖身，適合剛放下計算機的大腦！",
+        maxHP: 120,
+        time: 45,
+        wrongPenalty: 2,
+        questionTypes: [1, 2, 3], // 加、減、乘
+        introSpeech: "咕嚕！先從加減乘開始活動腦袋吧！"
+    },
+    {
+        id: 2,
+        code: "STAGE 02",
+        stars: "★★☆",
+        tierClass: "tier-2",
+        bossName: "算力魔導士",
+        bossLevel: "LV. 50",
+        description: "加入整除題型與進階計算，考驗心算穩定度與連擊節奏。",
+        maxHP: 180,
+        time: 50,
+        wrongPenalty: 2,
+        questionTypes: [1, 2, 3, 4], // 加、減、乘、除
+        introSpeech: "哼！乘除交錯的題目，你跟得上嗎？"
+    },
+    {
+        id: 3,
+        code: "STAGE 03",
+        stars: "★★★",
+        tierClass: "tier-3",
+        bossName: "混沌計算魔王",
+        bossLevel: "LV. 99",
+        description: "全題型解放！包含先乘除後加減與括號運算的極限急殺。",
+        maxHP: 240,
+        time: 55,
+        wrongPenalty: 3,
+        questionTypes: [1, 2, 3, 4, 5, 6], // 全部題型含四則與括號
+        introSpeech: "看清楚括號與先乘除！別被算式騙了！"
+    }
+];
 
 // ---------- 遊戲狀態 ----------
 
-let bossHP = MAX_HP;
-let timeLeft = GAME_TIME;
+let currentStage = STAGES[0];
+
+let bossHP = currentStage.maxHP;
+let timeLeft = currentStage.time;
 
 let combo = 0;
 let maxCombo = 0;
@@ -32,9 +74,20 @@ let nextQuestionTimeout = null;
 
 // ---------- HTML 元素 ----------
 
+const menuScreen = document.getElementById("menuScreen");
+const battleScreen = document.getElementById("battleScreen");
+const stageListEl = document.getElementById("stageList");
+
+const levelTagEl = document.getElementById("levelTag");
+const backHomeBtn = document.getElementById("backHomeBtn");
+
 const timerEl = document.getElementById("timer");
 const comboEl = document.getElementById("combo");
 const totalDamageEl = document.getElementById("totalDamage");
+
+const bossDifficultyEl = document.getElementById("bossDifficulty");
+const bossNameEl = document.getElementById("bossName");
+const bossLevelEl = document.getElementById("bossLevel");
 
 const hpText = document.getElementById("hpText");
 const hpFill = document.getElementById("hpFill");
@@ -70,25 +123,90 @@ function randomItem(array) {
 
 
 // ==================================
+// 渲染主畫面關卡列表
+// ==================================
+
+function renderStageMenu() {
+    stageListEl.innerHTML = "";
+
+    STAGES.forEach((stage) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "stage-card";
+
+        card.innerHTML = `
+            <div class="stage-card-left">
+                <div class="stage-top-row">
+                    <span class="stage-badge">${stage.code}</span>
+                    <span class="stage-stars" aria-label="難度 ${stage.stars}">${stage.stars}</span>
+                </div>
+                <h3>${stage.bossName}</h3>
+                <p class="stage-desc">${stage.description}</p>
+                <div class="stage-meta">
+                    <span>❤️ HP ${stage.maxHP}</span>
+                    <span>⏱ 限時 ${stage.time} 秒</span>
+                    <span>⚠️ 答錯 -${stage.wrongPenalty} 秒</span>
+                </div>
+            </div>
+            <span class="stage-play-arrow">⚔️ 挑戰</span>
+        `;
+
+        card.addEventListener("click", () => {
+            startStage(stage);
+        });
+
+        stageListEl.appendChild(card);
+    });
+}
+
+
+// ==================================
+// 切換畫面：回到主畫面 / 進入關卡
+// ==================================
+
+function showMenu() {
+    gameRunning = false;
+    isProcessing = false;
+
+    clearInterval(timerInterval);
+    clearTimeout(nextQuestionTimeout);
+
+    resultOverlay.classList.remove("show");
+    battleScreen.classList.add("hidden");
+    menuScreen.classList.remove("hidden");
+
+    levelTagEl.textContent = "SELECT STAGE";
+    backHomeBtn.classList.add("hidden");
+}
+
+function startStage(stage) {
+    currentStage = stage;
+
+    menuScreen.classList.add("hidden");
+    battleScreen.classList.remove("hidden");
+
+    levelTagEl.textContent = `${stage.code} ${stage.stars}`;
+    backHomeBtn.classList.remove("hidden");
+
+    // 更新 Boss 資訊與外觀等級
+    bossDifficultyEl.textContent = `${stage.stars} DIFFICULTY`;
+    bossNameEl.textContent = stage.bossName;
+    bossLevelEl.textContent = stage.bossLevel;
+
+    bossCharacter.classList.remove("tier-1", "tier-2", "tier-3");
+    bossCharacter.classList.add(stage.tierClass);
+
+    restartGame();
+}
+
+
+// ==================================
 // 算數出題系統
 // ==================================
 
-/*
- * 所有題目都直接產生正確答案，
- * 不使用 eval()，避免執行任意字串。
- *
- * 出題種類：
- * 1. 加法
- * 2. 減法
- * 3. 乘法
- * 4. 整除
- * 5. 乘除混合
- * 6. 括號運算
- */
-
 function generateQuestion() {
 
-    const type = randomInt(1, 6);
+    const type = randomItem(currentStage.questionTypes);
 
     let a, b, c, answer, expression;
 
@@ -103,7 +221,6 @@ function generateQuestion() {
             expression = `${a} + ${b}`;
             break;
 
-
         // 減法：保證非負數
         case 2:
             a = randomInt(10, 99);
@@ -113,7 +230,6 @@ function generateQuestion() {
             expression = `${a} - ${b}`;
             break;
 
-
         // 乘法
         case 3:
             a = randomInt(2, 12);
@@ -122,7 +238,6 @@ function generateQuestion() {
             answer = a * b;
             expression = `${a} × ${b}`;
             break;
-
 
         // 除法：保證整除
         case 4:
@@ -135,18 +250,15 @@ function generateQuestion() {
             expression = `${a} ÷ ${b}`;
             break;
 
-
         // 混合四則運算
         case 5:
             a = randomInt(2, 10);
             b = randomInt(2, 10);
             c = randomInt(2, 5);
 
-            // 先乘除再加減
             answer = a + b * c;
             expression = `${a} + ${b} × ${c}`;
             break;
-
 
         // 括號運算
         case 6:
@@ -206,9 +318,9 @@ function updateUI() {
 
     totalDamageEl.textContent = totalDamage;
 
-    hpText.textContent = `${bossHP} / ${MAX_HP}`;
+    hpText.textContent = `${bossHP} / ${currentStage.maxHP}`;
 
-    const hpPercent = (bossHP / MAX_HP) * 100;
+    const hpPercent = (bossHP / currentStage.maxHP) * 100;
 
     hpFill.style.width = `${hpPercent}%`;
 
@@ -230,23 +342,15 @@ function updateUI() {
 
 function bossHitEffect(damage) {
 
-    // 重新觸發 CSS 動畫
     bossCharacter.classList.remove("hit");
-
     void bossCharacter.offsetWidth;
-
     bossCharacter.classList.add("hit");
 
-    // 傷害數字
     damageNumber.textContent = `-${damage}`;
-
     damageNumber.classList.remove("show");
-
     void damageNumber.offsetWidth;
-
     damageNumber.classList.add("show");
 
-    // Boss 嘲諷
     bossSpeech.textContent = randomItem([
         "可惡！你居然算對了！",
         "這點傷害算什麼！",
@@ -261,19 +365,6 @@ function bossHitEffect(damage) {
 // ==================================
 
 function calculateDamage() {
-
-    /*
-     * 基礎傷害 10
-     * 每增加一次 Combo，增加 2 點傷害
-     * 最高額外增加 10 點
-     *
-     * 例如：
-     * Combo 1 = 10
-     * Combo 2 = 12
-     * Combo 3 = 14
-     * Combo 6 以上 = 20
-     */
-
     return 10 + Math.min((combo - 1) * 2, 10);
 }
 
@@ -288,7 +379,6 @@ function submitAnswer(event) {
         event.preventDefault();
     }
 
-    // 防止遊戲結束或短時間重複提交
     if (!gameRunning || isProcessing) return;
 
     const value = answerInput.value.trim();
@@ -309,15 +399,10 @@ function submitAnswer(event) {
 
     isProcessing = true;
 
-    // 答對
     if (playerAnswer === currentAnswer) {
-
         handleCorrect();
-
     } else {
-
         handleWrong();
-
     }
 }
 
@@ -329,28 +414,20 @@ function submitAnswer(event) {
 function handleCorrect() {
 
     combo++;
-
     correctCount++;
-
     maxCombo = Math.max(maxCombo, combo);
 
     const damage = calculateDamage();
 
-    // 扣除 Boss 血量
     bossHP = Math.max(0, bossHP - damage);
-
     totalDamage += damage;
 
     updateUI();
-
     bossHitEffect(damage);
 
-    feedbackEl.textContent =
-        `答對了！造成 ${damage} 點傷害！`;
-
+    feedbackEl.textContent = `答對了！造成 ${damage} 點傷害！`;
     feedbackEl.className = "feedback correct";
 
-    // Combo 提示
     if (combo >= 10) {
         comboMessage.textContent = `🔥 ${combo} COMBO！超神連擊！`;
     } else if (combo >= 5) {
@@ -359,23 +436,15 @@ function handleCorrect() {
         comboMessage.textContent = `✨ ${combo} COMBO！繼續攻擊！`;
     }
 
-    // 答對後檢查勝利
     if (bossHP <= 0) {
-
         endGame(true);
-
         return;
     }
 
-    // 短暫顯示攻擊效果，再出下一題
     nextQuestionTimeout = setTimeout(() => {
-
         if (!gameRunning) return;
-
         isProcessing = false;
-
         newQuestion();
-
     }, 650);
 }
 
@@ -387,19 +456,12 @@ function handleCorrect() {
 function handleWrong() {
 
     const previousCombo = combo;
-
     combo = 0;
 
-    // 答錯扣除兩秒
-    timeLeft = Math.max(0, timeLeft - WRONG_TIME_PENALTY);
-
-    comboEl.textContent = combo;
-
-    timerEl.textContent = timeLeft;
+    timeLeft = Math.max(0, timeLeft - currentStage.wrongPenalty);
 
     feedbackEl.textContent =
         `答錯了！正確答案是 ${currentAnswer}，連擊中斷！`;
-
     feedbackEl.className = "feedback wrong";
 
     comboMessage.textContent =
@@ -416,23 +478,15 @@ function handleWrong() {
 
     updateUI();
 
-    // 如果扣時間後歸零，直接判定失敗
     if (timeLeft <= 0) {
-
         endGame(false);
-
         return;
     }
 
-    // 顯示錯誤回饋後自動換題
     nextQuestionTimeout = setTimeout(() => {
-
         if (!gameRunning) return;
-
         isProcessing = false;
-
         newQuestion();
-
     }, 1200);
 }
 
@@ -454,13 +508,9 @@ function startTimer() {
         updateUI();
 
         if (timeLeft <= 0) {
-
             timeLeft = 0;
-
             updateUI();
-
             endGame(false);
-
         }
 
     }, 1000);
@@ -476,14 +526,11 @@ function endGame(victory) {
     if (!gameRunning) return;
 
     gameRunning = false;
-
     isProcessing = true;
 
     clearInterval(timerInterval);
-
     clearTimeout(nextQuestionTimeout);
 
-    // 停止輸入
     answerInput.disabled = true;
     submitBtn.disabled = true;
 
@@ -492,74 +539,49 @@ function endGame(victory) {
     });
 
     if (victory) {
-
         document.getElementById("resultIcon").textContent = "🏆";
-
-        document.getElementById("resultTitle").textContent =
-            "急殺成功！";
-
+        document.getElementById("resultTitle").textContent = "急殺成功！";
         document.getElementById("resultDescription").textContent =
-            "你成功擊敗了數學魔王！";
-
+            `你成功擊敗了「${currentStage.bossName}」（${currentStage.stars}）！`;
         bossSpeech.textContent = "不可能！我竟然輸了！";
-
     } else {
-
         document.getElementById("resultIcon").textContent = "💀";
-
-        document.getElementById("resultTitle").textContent =
-            "討伐失敗！";
-
+        document.getElementById("resultTitle").textContent = "討伐失敗！";
         document.getElementById("resultDescription").textContent =
-            "時間到了！數學魔王逃過一劫！";
-
+            `時間到了！「${currentStage.bossName}」逃過一劫！`;
         bossSpeech.textContent = "哈哈哈！你還差得遠呢！";
     }
 
-    document.getElementById("finalDamage").textContent =
-        totalDamage;
-
-    document.getElementById("finalCombo").textContent =
-        maxCombo;
-
-    document.getElementById("finalCorrect").textContent =
-        correctCount;
+    document.getElementById("finalDamage").textContent = totalDamage;
+    document.getElementById("finalCombo").textContent = maxCombo;
+    document.getElementById("finalCorrect").textContent = correctCount;
 
     resultOverlay.classList.add("show");
 }
 
 
 // ==================================
-// 重新開始遊戲
+// 重新開始當前關卡
 // ==================================
 
 function restartGame() {
 
     clearInterval(timerInterval);
-
     clearTimeout(nextQuestionTimeout);
 
-    bossHP = MAX_HP;
-
-    timeLeft = GAME_TIME;
+    bossHP = currentStage.maxHP;
+    timeLeft = currentStage.time;
 
     combo = 0;
-
     maxCombo = 0;
-
     totalDamage = 0;
-
     correctCount = 0;
-
     questionCount = 0;
 
     gameRunning = true;
-
     isProcessing = false;
 
-    // 重設介面
     answerInput.disabled = false;
-
     submitBtn.disabled = false;
 
     document.querySelectorAll("#keypad button").forEach(button => {
@@ -569,24 +591,20 @@ function restartGame() {
     resultOverlay.classList.remove("show");
 
     hpFill.style.width = "100%";
-
     hpFill.style.background =
         "linear-gradient(90deg, #ff3d63, #ff845a)";
 
-    bossSpeech.textContent = "哼！你能算出我的題目嗎？";
-
+    bossSpeech.textContent = currentStage.introSpeech;
     comboMessage.textContent = "準備開始戰鬥！";
 
     updateUI();
-
     newQuestion();
-
     startTimer();
 }
 
 
 // ==================================
-// 畫面數字鍵盤
+// 事件綁定
 // ==================================
 
 document.getElementById("keypad").addEventListener("click", (event) => {
@@ -598,43 +616,26 @@ document.getElementById("keypad").addEventListener("click", (event) => {
     const key = button.dataset.key;
 
     if (key === "clear") {
-
         answerInput.value = "";
-
     } else if (key === "back") {
-
         answerInput.value = answerInput.value.slice(0, -1);
-
     } else {
-
         answerInput.value += key;
-
     }
 
     answerInput.focus();
 });
 
-
-// ==================================
-// 鍵盤 Enter 送出
-// ==================================
-
 answerForm.addEventListener("submit", submitAnswer);
 
-
-// ==================================
-// 重新挑戰按鈕
-// ==================================
-
-document.getElementById("restartBtn").addEventListener(
-    "click",
-    restartGame
-);
+document.getElementById("restartBtn").addEventListener("click", restartGame);
+document.getElementById("menuBtn").addEventListener("click", showMenu);
+backHomeBtn.addEventListener("click", showMenu);
 
 
 // ==================================
-// 初始化遊戲
+// 初始化：顯示主畫面關卡選單
 // ==================================
 
-// 頁面開啟後直接開始第一場 Boss 戰
-restartGame();
+renderStageMenu();
+showMenu();

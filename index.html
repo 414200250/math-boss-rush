@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -21,138 +20,158 @@
                 </div>
             </div>
 
-            <div class="level-tag">BOSS STAGE 01</div>
+            <div class="header-actions">
+                <div class="level-tag" id="levelTag">SELECT STAGE</div>
+                <button type="button" class="home-nav-btn hidden" id="backHomeBtn">🏠 主畫面</button>
+            </div>
         </header>
 
-        <!-- 遊戲資訊 -->
-        <section class="status-panel">
-            <div class="status-box">
-                <span>⏱ 剩餘時間</span>
-                <strong id="timer">45</strong>
-                <small>SECONDS</small>
+        <!-- 主畫面：關卡選擇 -->
+        <section class="menu-screen" id="menuScreen">
+            <div class="menu-intro">
+                <h2>選擇討伐關卡</h2>
+                <p>依星號難度挑戰不同魔王，在限時內用連擊算數急殺目標！</p>
             </div>
 
-            <div class="status-box">
-                <span>🔥 COMBO</span>
-                <strong id="combo">0</strong>
-                <small>連續答對</small>
-            </div>
-
-            <div class="status-box">
-                <span>⚔️ 總傷害</span>
-                <strong id="totalDamage">0</strong>
-                <small>DAMAGE</small>
+            <div class="stage-list" id="stageList">
+                <!-- 由 game.js 動態生成關卡卡片 -->
             </div>
         </section>
 
-        <!-- Boss 戰鬥區 -->
-        <section class="boss-section">
+        <!-- 戰鬥畫面（預設隱藏，選關後顯示） -->
+        <div class="battle-screen hidden" id="battleScreen">
 
-            <div class="boss-info">
-                <div>
-                    <span class="boss-label">FINAL BOSS</span>
-                    <h2>數學魔王</h2>
+            <!-- 遊戲資訊 -->
+            <section class="status-panel">
+                <div class="status-box">
+                    <span>⏱ 剩餘時間</span>
+                    <strong id="timer">45</strong>
+                    <small>SECONDS</small>
                 </div>
-                <span class="boss-level">LV. 99</span>
-            </div>
 
-            <div class="boss-stage" id="bossStage">
+                <div class="status-box">
+                    <span>🔥 COMBO</span>
+                    <strong id="combo">0</strong>
+                    <small>連續答對</small>
+                </div>
 
-                <div class="boss-aura"></div>
+                <div class="status-box">
+                    <span>⚔️ 總傷害</span>
+                    <strong id="totalDamage">0</strong>
+                    <small>DAMAGE</small>
+                </div>
+            </section>
 
-                <div class="boss-character" id="bossCharacter">
-                    <div class="boss-eyes">
-                        <span></span>
-                        <span></span>
+            <!-- Boss 戰鬥區 -->
+            <section class="boss-section">
+
+                <div class="boss-info">
+                    <div>
+                        <span class="boss-label" id="bossDifficulty">★☆☆ EASY</span>
+                        <h2 id="bossName">數學魔王</h2>
                     </div>
-                    <div class="boss-mouth"></div>
-                    <div class="boss-horns">
-                        <span></span>
-                        <span></span>
+                    <span class="boss-level" id="bossLevel">LV. 15</span>
+                </div>
+
+                <div class="boss-stage" id="bossStage">
+
+                    <div class="boss-aura"></div>
+
+                    <div class="boss-character" id="bossCharacter">
+                        <div class="boss-eyes">
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="boss-mouth"></div>
+                        <div class="boss-horns">
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="boss-core">✦</div>
                     </div>
-                    <div class="boss-core">✦</div>
+
+                    <div id="damageNumber" class="damage-number"></div>
+
+                    <div id="bossSpeech" class="boss-speech">
+                        哼！你能算出我的題目嗎？
+                    </div>
                 </div>
 
-                <div id="damageNumber" class="damage-number"></div>
+                <div class="hp-container">
+                    <div class="hp-heading">
+                        <span>❤️ BOSS HP</span>
+                        <strong id="hpText">150 / 150</strong>
+                    </div>
 
-                <div id="bossSpeech" class="boss-speech">
-                    哼！你能算出我的題目嗎？
-                </div>
-            </div>
-
-            <div class="hp-container">
-                <div class="hp-heading">
-                    <span>❤️ BOSS HP</span>
-                    <strong id="hpText">150 / 150</strong>
+                    <div class="hp-track">
+                        <div class="hp-fill" id="hpFill"></div>
+                    </div>
                 </div>
 
-                <div class="hp-track">
-                    <div class="hp-fill" id="hpFill"></div>
+            </section>
+
+            <!-- 算數戰鬥區 -->
+            <section class="battle-panel">
+
+                <div class="question-header">
+                    <span>🧠 MATH CHALLENGE</span>
+                    <span id="questionNumber">QUESTION 01</span>
                 </div>
-            </div>
 
-        </section>
-
-        <!-- 算數戰鬥區 -->
-        <section class="battle-panel">
-
-            <div class="question-header">
-                <span>🧠 MATH CHALLENGE</span>
-                <span id="questionNumber">QUESTION 01</span>
-            </div>
-
-            <div class="question-area">
-                <div id="question" class="question">
-                    12 + 8 × 3
+                <div class="question-area">
+                    <div id="question" class="question">
+                        12 + 8 × 3
+                    </div>
+                    <p id="feedback" class="feedback">
+                        算出正確答案，攻擊魔王！
+                    </p>
                 </div>
-                <p id="feedback" class="feedback">
-                    算出正確答案，攻擊魔王！
-                </p>
-            </div>
 
-            <form id="answerForm" autocomplete="off">
-                <input
-                    type="number"
-                    id="answerInput"
-                    placeholder="輸入你的答案..."
-                    inputmode="numeric"
-                    autocomplete="off"
-                    required
-                >
+                <form id="answerForm" autocomplete="off">
+                    <input
+                        type="number"
+                        id="answerInput"
+                        placeholder="輸入你的答案..."
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
 
-                <button type="submit" id="submitBtn">
-                    ⚔️ 攻擊！
-                </button>
-            </form>
+                    <button type="submit" id="submitBtn">
+                        ⚔️ 攻擊！
+                    </button>
+                </form>
 
-            <!-- 畫面數字鍵盤 -->
-            <div class="keypad" id="keypad">
-                <button type="button" data-key="7">7</button>
-                <button type="button" data-key="8">8</button>
-                <button type="button" data-key="9">9</button>
+                <!-- 畫面數字鍵盤 -->
+                <div class="keypad" id="keypad">
+                    <button type="button" data-key="7">7</button>
+                    <button type="button" data-key="8">8</button>
+                    <button type="button" data-key="9">9</button>
 
-                <button type="button" data-key="4">4</button>
-                <button type="button" data-key="5">5</button>
-                <button type="button" data-key="6">6</button>
+                    <button type="button" data-key="4">4</button>
+                    <button type="button" data-key="5">5</button>
+                    <button type="button" data-key="6">6</button>
 
-                <button type="button" data-key="1">1</button>
-                <button type="button" data-key="2">2</button>
-                <button type="button" data-key="3">3</button>
+                    <button type="button" data-key="1">1</button>
+                    <button type="button" data-key="2">2</button>
+                    <button type="button" data-key="3">3</button>
 
-                <button type="button" data-key="clear" class="key-special">
-                    C
-                </button>
-                <button type="button" data-key="0">0</button>
-                <button type="button" data-key="back" class="key-special">
-                    ⌫
-                </button>
-            </div>
+                    <button type="button" data-key="clear" class="key-special">
+                        C
+                    </button>
+                    <button type="button" data-key="0">0</button>
+                    <button type="button" data-key="back" class="key-special">
+                        ⌫
+                    </button>
+                </div>
 
-            <div class="combo-message" id="comboMessage">
-                準備開始戰鬥！
-            </div>
+                <div class="combo-message" id="comboMessage">
+                    準備開始戰鬥！
+                </div>
 
-        </section>
+            </section>
+
+        </div>
 
         <footer>
             MATH BOSS RUSH · TRAIN YOUR BRAIN ⚡
@@ -182,9 +201,14 @@
                 </div>
             </div>
 
-            <button id="restartBtn" class="restart-btn">
-                🔄 再戰一次
-            </button>
+            <div class="result-actions">
+                <button type="button" id="restartBtn" class="restart-btn">
+                    🔄 再戰一次
+                </button>
+                <button type="button" id="menuBtn" class="menu-btn">
+                    🏠 回到主畫面
+                </button>
+            </div>
         </div>
     </div>
 

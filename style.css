@@ -1,4 +1,3 @@
-
 /* ==============================
    全域設定
 ============================== */
@@ -27,6 +26,10 @@ input {
 button {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .game-container {
@@ -68,6 +71,12 @@ button {
     margin-top: 4px;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .level-tag {
     padding: 9px 13px;
     background: #282f50;
@@ -77,6 +86,133 @@ button {
     font-size: 11px;
     font-weight: bold;
     white-space: nowrap;
+}
+
+.home-nav-btn {
+    padding: 8px 12px;
+    background: #232a49;
+    border: 1px solid #4e5b8d;
+    border-radius: 8px;
+    color: #ffd166;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.home-nav-btn:hover {
+    background: #333e6b;
+}
+
+/* ==============================
+   主畫面：關卡選擇
+============================== */
+
+.menu-screen {
+    background: #1b223d;
+    border: 1px solid #343e63;
+    border-radius: 16px;
+    padding: 22px 18px;
+}
+
+.menu-intro {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.menu-intro h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: #ffffff;
+}
+
+.menu-intro p {
+    font-size: 13px;
+    color: #9eadd5;
+    line-height: 1.5;
+}
+
+.stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.stage-card {
+    width: 100%;
+    text-align: left;
+    background: #141a30;
+    border: 1px solid #3c4874;
+    border-radius: 14px;
+    padding: 16px 18px;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.stage-card:hover {
+    transform: translateY(-2px);
+    border-color: #8e77ff;
+    background: #1d2544;
+}
+
+.stage-card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stage-top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stage-badge {
+    font-size: 11px;
+    font-weight: bold;
+    color: #b8c5ff;
+    background: #273055;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.stage-stars {
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: #ffd166;
+}
+
+.stage-card h3 {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.stage-desc {
+    font-size: 12px;
+    color: #9ba8d2;
+}
+
+.stage-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: #7e8ec0;
+    margin-top: 2px;
+}
+
+.stage-play-arrow {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #8e63ff, #5a49e8);
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
 }
 
 /* ==============================
@@ -143,8 +279,8 @@ button {
 }
 
 .boss-label {
-    font-size: 10px;
-    color: #ff7777;
+    font-size: 12px;
+    color: #ffd166;
     letter-spacing: 2px;
     font-weight: bold;
 }
@@ -213,6 +349,26 @@ button {
         inset 0 -12px 20px #3a167d;
     z-index: 2;
     animation: bossFloat 2s ease-in-out infinite;
+    transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+/* 不同難度 Boss 配色 */
+.boss-character.tier-1 {
+    background: linear-gradient(145deg, #38b2ac, #234e52);
+    border-color: #81e6d9;
+    box-shadow: 0 0 20px #38b2ac, inset 0 -12px 20px #1d4044;
+}
+
+.boss-character.tier-2 {
+    background: linear-gradient(145deg, #ad56ff, #5422a4);
+    border-color: #d39cff;
+    box-shadow: 0 0 20px #a44bff, inset 0 -12px 20px #3a167d;
+}
+
+.boss-character.tier-3 {
+    background: linear-gradient(145deg, #ff4b6e, #7b112c);
+    border-color: #ff9eb3;
+    box-shadow: 0 0 22px #ff3b63, inset 0 -12px 20px #4d081a;
 }
 
 @keyframes bossFloat {
@@ -609,19 +765,40 @@ footer {
     margin-top: 6px;
 }
 
-.restart-btn {
+.result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.restart-btn,
+.menu-btn {
     width: 100%;
-    padding: 15px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.restart-btn {
     background: linear-gradient(135deg, #8e63ff, #5a49e8);
     border: none;
-    border-radius: 10px;
     color: white;
-    font-size: 16px;
-    font-weight: bold;
 }
 
 .restart-btn:hover {
     filter: brightness(1.2);
+}
+
+.menu-btn {
+    background: #141c33;
+    border: 1px solid #4e5b8d;
+    color: #d6deff;
+}
+
+.menu-btn:hover {
+    background: #273359;
 }
 
 /* ==============================
@@ -649,6 +826,16 @@ footer {
     .level-tag {
         font-size: 9px;
         padding: 7px;
+    }
+
+    .stage-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stage-play-arrow {
+        width: 100%;
+        text-align: center;
     }
 
     .status-box {
