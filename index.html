@@ -28,13 +28,36 @@
 
         <!-- 主畫面：關卡選擇 -->
         <section class="menu-screen" id="menuScreen">
-            <div class="menu-intro">
-                <h2>選擇討伐關卡</h2>
-                <p>依星號難度挑戰不同魔王，在限時內用連擊算數急殺目標！</p>
+            <div class="menu-top-bar">
+                <div class="menu-intro">
+                    <h2>選擇討伐關卡</h2>
+                    <p>依星號難度挑戰不同魔王，在限時內用連擊算數急殺目標！</p>
+                </div>
+                <button type="button" class="history-open-btn" id="openHistoryBtn">
+                    📜 歷史紀錄
+                </button>
             </div>
 
             <div class="stage-list" id="stageList">
                 <!-- 由 game.js 動態生成關卡卡片 -->
+            </div>
+        </section>
+
+        <!-- 歷史紀錄畫面 -->
+        <section class="history-screen hidden" id="historyScreen">
+            <div class="history-header">
+                <div>
+                    <h2>📜 挑戰歷史紀錄</h2>
+                    <p>每次挑戰結束後自動保存（成功與失敗皆會記錄）</p>
+                </div>
+                <div class="history-header-actions">
+                    <button type="button" class="clear-history-btn" id="clearHistoryBtn">🗑️ 清除紀錄</button>
+                    <button type="button" class="back-stage-btn" id="backToStageBtn">← 返回選關</button>
+                </div>
+            </div>
+
+            <div class="history-list" id="historyList">
+                <!-- 由 game.js 動態生成歷史紀錄 -->
             </div>
         </section>
 
@@ -204,6 +227,9 @@
             <div class="result-actions">
                 <button type="button" id="restartBtn" class="restart-btn">
                     🔄 再戰一次
+                </button>
+                <button type="button" id="resultHistoryBtn" class="history-sub-btn">
+                    📜 查看歷史紀錄
                 </button>
                 <button type="button" id="menuBtn" class="menu-btn">
                     🏠 回到主畫面

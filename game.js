@@ -1,7 +1,12 @@
 /* ==================================
    Math Boss Rush
-   核心遊戲引擎（含關卡選單）
+   核心遊戲引擎（含關卡選單與歷史紀錄）
 ================================== */
+
+// ---------- 歷史紀錄設定 ----------
+
+const HISTORY_STORAGE_KEY = "math_boss_rush_history_v1";
+const MAX_HISTORY_ITEMS = 30;
 
 // ---------- 關卡資料設定 ----------
 
@@ -17,7 +22,7 @@ const STAGES = [
         maxHP: 120,
         time: 45,
         wrongPenalty: 2,
-        questionTypes: [1, 2, 3], // 加、減、乘
+        questionTypes: [1, 2, 3],
         introSpeech: "咕嚕！先從加減乘開始活動腦袋吧！"
     },
     {
@@ -31,7 +36,7 @@ const STAGES = [
         maxHP: 180,
         time: 50,
         wrongPenalty: 2,
-        questionTypes: [1, 2, 3, 4], // 加、減、乘、除
+        questionTypes: [1, 2, 3, 4],
         introSpeech: "哼！乘除交錯的題目，你跟得上嗎？"
     },
     {
@@ -45,7 +50,7 @@ const STAGES = [
         maxHP: 240,
         time: 55,
         wrongPenalty: 3,
-        questionTypes: [1, 2, 3, 4, 5, 6], // 全部題型含四則與括號
+        questionTypes: [1, 2, 3, 4, 5, 6],
         introSpeech: "看清楚括號與先乘除！別被算式騙了！"
     }
 ];
@@ -75,8 +80,16 @@ let nextQuestionTimeout = null;
 // ---------- HTML 元素 ----------
 
 const menuScreen = document.getElementById("menuScreen");
+const historyScreen = document.getElementById("historyScreen");
 const battleScreen = document.getElementById("battleScreen");
+
 const stageListEl = document.getElementById("stageList");
+const historyListEl = document.getElementById("historyList");
+
+const openHistoryBtn = document.getElementById("openHistoryBtn");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+const backToStageBtn = document.getElementById("backToStageBtn");
+const resultHistoryBtn = document.getElementById("resultHistoryBtn");
 
 const levelTagEl = document.getElementById("levelTag");
 const backHomeBtn = document.getElementById("backHomeBtn");
@@ -123,6 +136,112 @@ function randomItem(array) {
 
 
 // ==================================
+// 歷史紀錄存取與渲染
+// ==================================
+
+function loadHistory() {
+    try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveHistory(records) {
+    try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(records));
+    } catch (error) {
+        // 若儲存空間受限則略過，不影響遊戲流程
+    }
+}
+
+function formatTimestamp(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDate());
+    const hour = pad(date.getHours());
+    const minute = pad(date.getMinutes());
+    return `${year}/${month}/${day} ${hour}:${minute}`;
+}
+
+function recordChallengeResult(victory) {
+    const records = loadHistory();
+
+    const newRecord = {
+        id: `${Date.now()}-${randomInt(100, 999)}`,
+        timestamp: formatTimestamp(),
+        victory: Boolean(victory),
+        stageCode: currentStage.code,
+        stageStars: currentStage.stars,
+        bossName: currentStage.bossName,
+        totalDamage,
+        maxCombo,
+        correctCount,
+        questionCount,
+        timeLeft
+    };
+
+    records.unshift(newRecord);
+
+    if (records.length > MAX_HISTORY_ITEMS) {
+        records.length = MAX_HISTORY_ITEMS;
+    }
+
+    saveHistory(records);
+}
+
+function renderHistory() {
+    const records = loadHistory();
+    historyListEl.innerHTML = "";
+
+    if (records.length === 0) {
+        historyListEl.innerHTML = `
+            <div class="history-empty">
+                目前還沒有任何挑戰紀錄。<br>
+                選一關開打吧，不管成功或失敗都會自動存下來！
+            </div>
+        `;
+        return;
+    }
+
+    records.forEach((item) => {
+        const card = document.createElement("div");
+        const statusClass = item.victory ? "win" : "lose";
+        const statusText = item.victory ? "🏆 急殺成功" : "💀 討伐失敗";
+
+        card.className = `history-item ${statusClass}`;
+        card.innerHTML = `
+            <div class="history-item-top">
+                <div class="history-title-group">
+                    <span class="history-result-badge ${statusClass}">${statusText}</span>
+                    <span class="history-stage-name">${item.stageCode} · ${item.bossName}</span>
+                    <span class="history-stars">${item.stageStars}</span>
+                </div>
+                <span class="history-time">${item.timestamp}</span>
+            </div>
+            <div class="history-metrics">
+                <span>⚔️ 總傷害：<strong>${item.totalDamage}</strong></span>
+                <span>🔥 最高連擊：<strong>${item.maxCombo}</strong></span>
+                <span>✅ 答對：<strong>${item.correctCount}</strong> / ${item.questionCount} 題</span>
+                <span>⏱ 剩餘：<strong>${item.timeLeft}s</strong></span>
+            </div>
+        `;
+
+        historyListEl.appendChild(card);
+    });
+}
+
+function clearHistory() {
+    localStorage.removeItem(HISTORY_STORAGE_KEY);
+    renderHistory();
+}
+
+
+// ==================================
 // 渲染主畫面關卡列表
 // ==================================
 
@@ -161,7 +280,7 @@ function renderStageMenu() {
 
 
 // ==================================
-// 切換畫面：回到主畫面 / 進入關卡
+// 切換畫面：主畫面 / 歷史紀錄 / 戰鬥
 // ==================================
 
 function showMenu() {
@@ -173,22 +292,41 @@ function showMenu() {
 
     resultOverlay.classList.remove("show");
     battleScreen.classList.add("hidden");
+    historyScreen.classList.add("hidden");
     menuScreen.classList.remove("hidden");
 
     levelTagEl.textContent = "SELECT STAGE";
     backHomeBtn.classList.add("hidden");
 }
 
+function showHistory() {
+    gameRunning = false;
+    isProcessing = false;
+
+    clearInterval(timerInterval);
+    clearTimeout(nextQuestionTimeout);
+
+    resultOverlay.classList.remove("show");
+    battleScreen.classList.add("hidden");
+    menuScreen.classList.add("hidden");
+    historyScreen.classList.remove("hidden");
+
+    levelTagEl.textContent = "HISTORY LOG";
+    backHomeBtn.classList.remove("hidden");
+
+    renderHistory();
+}
+
 function startStage(stage) {
     currentStage = stage;
 
     menuScreen.classList.add("hidden");
+    historyScreen.classList.add("hidden");
     battleScreen.classList.remove("hidden");
 
     levelTagEl.textContent = `${stage.code} ${stage.stars}`;
     backHomeBtn.classList.remove("hidden");
 
-    // 更新 Boss 資訊與外觀等級
     bossDifficultyEl.textContent = `${stage.stars} DIFFICULTY`;
     bossNameEl.textContent = stage.bossName;
     bossLevelEl.textContent = stage.bossLevel;
@@ -212,60 +350,47 @@ function generateQuestion() {
 
     switch (type) {
 
-        // 加法
         case 1:
             a = randomInt(5, 49);
             b = randomInt(5, 49);
-
             answer = a + b;
             expression = `${a} + ${b}`;
             break;
 
-        // 減法：保證非負數
         case 2:
             a = randomInt(10, 99);
             b = randomInt(1, a);
-
             answer = a - b;
             expression = `${a} - ${b}`;
             break;
 
-        // 乘法
         case 3:
             a = randomInt(2, 12);
             b = randomInt(2, 12);
-
             answer = a * b;
             expression = `${a} × ${b}`;
             break;
 
-        // 除法：保證整除
         case 4:
             b = randomInt(2, 10);
             c = randomInt(2, 12);
-
             a = b * c;
-
             answer = a / b;
             expression = `${a} ÷ ${b}`;
             break;
 
-        // 混合四則運算
         case 5:
             a = randomInt(2, 10);
             b = randomInt(2, 10);
             c = randomInt(2, 5);
-
             answer = a + b * c;
             expression = `${a} + ${b} × ${c}`;
             break;
 
-        // 括號運算
         case 6:
             a = randomInt(2, 10);
             b = randomInt(1, 10);
             c = randomInt(2, 5);
-
             answer = (a + b) * c;
             expression = `(${a} + ${b}) × ${c}`;
             break;
@@ -298,7 +423,6 @@ function newQuestion() {
         `QUESTION ${String(questionCount).padStart(2, "0")}`;
 
     answerInput.value = "";
-
     answerInput.focus();
 
     feedbackEl.textContent = "算出正確答案，攻擊魔王！";
@@ -313,9 +437,7 @@ function newQuestion() {
 function updateUI() {
 
     timerEl.textContent = timeLeft;
-
     comboEl.textContent = combo;
-
     totalDamageEl.textContent = totalDamage;
 
     hpText.textContent = `${bossHP} / ${currentStage.maxHP}`;
@@ -324,13 +446,11 @@ function updateUI() {
 
     hpFill.style.width = `${hpPercent}%`;
 
-    // 血量越低，血條顏色越偏紅
     if (hpPercent <= 30) {
         hpFill.style.background =
             "linear-gradient(90deg, #ff2525, #ff6868)";
     }
 
-    // 時間不足時變紅
     timerEl.style.color =
         timeLeft <= 10 ? "#ff5555" : "#ffd166";
 }
@@ -538,6 +658,9 @@ function endGame(victory) {
         button.disabled = true;
     });
 
+    // 不管過關或失敗，都自動記錄這場挑戰
+    recordChallengeResult(victory);
+
     if (victory) {
         document.getElementById("resultIcon").textContent = "🏆";
         document.getElementById("resultTitle").textContent = "急殺成功！";
@@ -631,6 +754,11 @@ answerForm.addEventListener("submit", submitAnswer);
 document.getElementById("restartBtn").addEventListener("click", restartGame);
 document.getElementById("menuBtn").addEventListener("click", showMenu);
 backHomeBtn.addEventListener("click", showMenu);
+
+openHistoryBtn.addEventListener("click", showHistory);
+resultHistoryBtn.addEventListener("click", showHistory);
+backToStageBtn.addEventListener("click", showMenu);
+clearHistoryBtn.addEventListener("click", clearHistory);
 
 
 // ==================================
